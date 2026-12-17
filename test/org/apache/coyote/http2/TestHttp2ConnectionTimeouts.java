@@ -91,8 +91,9 @@ public class TestHttp2ConnectionTimeouts extends Http2TestBase {
     public void testPrefaceTimeoutNotAppliedAfterPreface() throws Exception {
         /*
          * With NIO2 in this version, every pending asynchronous frame read uses the HTTP/2 read timeout (the same
-         * value that applies while waiting for the preface) so an idle connection is closed once the read timeout
-         * expires, independent of the preface handling.
+         * value that applies while waiting for the preface - see Http2AsyncParser.readFrame()) so an idle connection
+         * is closed once the read timeout expires, independent of the preface handling. Without this skip the test
+         * fails on NIO2 with "Broken pipe (Write failed)".
          */
         Assume.assumeFalse("NIO2 applies the read timeout to idle frame reads in this version",
                 getTomcatInstance().getConnector().getProtocolHandlerClassName().contains("Nio2"));
